@@ -1,9 +1,24 @@
 package shamir
 
-import "math/big"
+import (
+	"errors"
+	"math/big"
+)
+
+var ErrDuplicateShare = errors.New("duplicate share")
 
 // Combine uses lagrange interpolation at x=0
-func Combine(shares []Share) *big.Int {
+func Combine(shares []Share) (*big.Int, error) {
+	// ModInverse returns nil if two shares have the same x
+	seen := map[string]bool{}
+	for _, s := range shares {
+		k := s.X.String()
+		if seen[k] {
+			return nil, ErrDuplicateShare
+		}
+		seen[k] = true
+	}
+
 	secret := new(big.Int)
 	for i, si := range shares {
 		num := big.NewInt(1)
@@ -22,5 +37,5 @@ func Combine(shares []Share) *big.Int {
 		secret.Add(secret, term)
 		secret.Mod(secret, Prime)
 	}
-	return secret
+	return secret, nil
 }
