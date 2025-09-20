@@ -27,3 +27,19 @@ func TestCombineDuplicate(t *testing.T) {
 		t.Error("expected error")
 	}
 }
+
+func TestBadThreshold(t *testing.T) {
+	_, err := Split(big.NewInt(5), 1, 3)
+	if err == nil {
+		t.Error("expected error for threshold 1")
+	}
+	_, err = Split(big.NewInt(5), 4, 3)
+	if err == nil {
+		t.Error("expected error for threshold > n")
+	}
+}
+
+// TODO check that fewer than threshold shares dont give the secret
+func TestNotEnoughShares(t *testing.T) {
+	t.Skip("todo")
+}
