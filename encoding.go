@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-// EncodShare turns a share into a string like "1-ff"
+// EncodeShare turns a share into a string like "1-ff"
 func EncodeShare(s Share) string {
 	return fmt.Sprintf("%x-%x", s.X, s.Y)
 }
