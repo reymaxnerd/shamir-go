@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"flag"
 	"fmt"
 	"io"
@@ -12,13 +13,15 @@ import (
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Println("usage: shamir split")
+		fmt.Println("usage: shamir split|combine")
 		os.Exit(1)
 	}
 
 	switch os.Args[1] {
 	case "split":
 		split(os.Args[2:])
+	case "combine":
+		combine()
 	default:
 		fmt.Println("unknown command", os.Args[1])
 		os.Exit(1)
@@ -46,4 +49,28 @@ func split(args []string) {
 	for _, s := range shares {
 		fmt.Println(shamir.EncodeShare(s))
 	}
+}
+
+func combine() {
+	sc := bufio.NewScanner(os.Stdin)
+	var shares []shamir.Share
+	for sc.Scan() {
+		line := strings.TrimSpace(sc.Text())
+		if line == "" {
+			continue
+		}
+		s, err := shamir.DecodeShare(line)
+		if err != nil {
+			fmt.Println("bad share:", line)
+			os.Exit(1)
+		}
+		shares = append(shares, s)
+	}
+
+	secret, err := shamir.CombineBytes(shares)
+	if err != nil {
+		fmt.Println(err)
+		os.Exit(1)
+	}
+	fmt.Println(string(secret))
 }
